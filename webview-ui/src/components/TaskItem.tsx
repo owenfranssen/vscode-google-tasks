@@ -47,6 +47,7 @@ export function TaskItem({ task, listId, indent = false, onComplete, onUpdate, o
         checked={isComplete}
         onChange={() => onComplete(listId, task.id)}
         className="shrink-0 cursor-pointer"
+        aria-label={`Mark "${task.title}" as complete`}
       />
 
       {editing ? (
@@ -59,7 +60,7 @@ export function TaskItem({ task, listId, indent = false, onComplete, onUpdate, o
             if (e.key === 'Enter') commitEdit()
             if (e.key === 'Escape') cancelEdit()
           }}
-          onBlur={commitEdit}
+          onBlur={() => { if (editing) commitEdit() }}
         />
       ) : (
         <span
