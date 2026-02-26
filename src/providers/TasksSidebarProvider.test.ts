@@ -53,4 +53,46 @@ describe('TasksSidebarProvider', () => {
     expect(view.webview.html).toContain('<html')
     expect(view.webview.html).toContain('id="root"')
   })
+
+  it('posts authenticated empty state when no task lists exist', async () => {
+    const provider = new TasksSidebarProvider(ctx.extensionUri as any, ctx.secrets as any)
+    const view = makeWebviewView()
+
+    ;(provider as any).webviewView = view as any
+    ;(provider as any).tasksClient = {
+      getLists: vi.fn().mockResolvedValue([])
+    }
+
+    await (provider as any)._startSync()
+
+    expect(view.webview.postMessage).toHaveBeenCalledWith({
+      type: 'setState',
+      isAuthenticated: true,
+      taskLists: [],
+      currentListId: '',
+      tasks: []
+    })
+  })
+
+  it('recovers to signed-out state when startup sync fails', async () => {
+    const provider = new TasksSidebarProvider(ctx.extensionUri as any, ctx.secrets as any)
+    vi.spyOn((provider as any).auth, 'getAuthenticatedClient').mockRejectedValue(new Error('invalid_grant'))
+    const view = makeWebviewView()
+
+    await expect(provider.resolveWebviewView(view as any)).resolves.toBeUndefined()
+    expect(ctx.secrets.delete).toHaveBeenCalledWith('googleTasks.refreshToken')
+    expect(view.webview.postMessage).toHaveBeenCalledWith({
+      type: 'setState',
+      isAuthenticated: false,
+      taskLists: [],
+      currentListId: '',
+      tasks: []
+    })
+    expect(view.webview.postMessage).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: 'error'
+      })
+    )
+  })
+
 })

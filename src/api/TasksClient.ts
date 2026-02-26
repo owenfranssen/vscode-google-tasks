@@ -1,12 +1,12 @@
-import { google } from '@googleapis/tasks'
+import { tasks } from '@googleapis/tasks'
 import type { OAuth2Client } from 'google-auth-library'
 import type { TaskList, Task, TaskNode } from '../types'
 
 export class TasksClient {
-  private client: ReturnType<typeof google.tasks>
+  private client: ReturnType<typeof tasks>
 
   constructor(auth: OAuth2Client) {
-    this.client = google.tasks({ version: 'v1', auth })
+    this.client = tasks({ version: 'v1', auth })
   }
 
   async getLists(): Promise<TaskList[]> {

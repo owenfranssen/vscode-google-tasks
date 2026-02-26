@@ -31,12 +31,16 @@ export class TasksSidebarProvider implements vscode.WebviewViewProvider {
     webviewView.webview.html = this._getHtml(webviewView.webview)
     webviewView.webview.onDidReceiveMessage((msg: WebviewMessage) => this._handleMessage(msg))
 
-    const authClient = await this.auth.getAuthenticatedClient()
-    if (authClient) {
-      this.tasksClient = new TasksClient(authClient)
-      await this._startSync()
-    } else {
-      this._postState({ isAuthenticated: false, taskLists: [], currentListId: '', tasks: [] })
+    try {
+      const authClient = await this.auth.getAuthenticatedClient()
+      if (authClient) {
+        this.tasksClient = new TasksClient(authClient)
+        await this._startSync()
+      } else {
+        this._postState({ isAuthenticated: false, taskLists: [], currentListId: '', tasks: [] })
+      }
+    } catch (err) {
+      await this._recoverFromStartupError(err)
     }
   }
 
@@ -85,16 +89,37 @@ export class TasksSidebarProvider implements vscode.WebviewViewProvider {
   private async _doSignIn(): Promise<void> {
     const authClient = await this.auth.signIn()
     this.tasksClient = new TasksClient(authClient)
+    this._postState({ isAuthenticated: true, taskLists: [], currentListId: '', tasks: [] })
     await this._startSync()
   }
 
   private async _startSync(): Promise<void> {
-    const lists = await this.tasksClient!.getLists()
+    const client = this.tasksClient!
+    const lists = await client.getLists()
     const defaultListId = lists[0]?.id ?? ''
-    this.syncManager = new SyncManager(this.tasksClient!, (state) => {
+
+    this.syncManager?.stop()
+    this.syncManager = undefined
+
+    if (!defaultListId) {
+      this._postState({ isAuthenticated: true, taskLists: lists, currentListId: '', tasks: [] })
+      return
+    }
+
+    this.syncManager = new SyncManager(client, (state) => {
       this._postState({ isAuthenticated: true, ...state })
     })
     await this.syncManager.start(defaultListId)
+  }
+
+  private async _recoverFromStartupError(err: unknown): Promise<void> {
+    const message = err instanceof Error ? err.message : 'Unknown error'
+    this.syncManager?.stop()
+    this.syncManager = undefined
+    this.tasksClient = undefined
+    await this.auth.signOut().catch(() => undefined)
+    this._postState({ isAuthenticated: false, taskLists: [], currentListId: '', tasks: [] })
+    this._postError(`Google Tasks session could not be restored: ${message}`)
   }
 
   private _postState(state: WebviewState): void {
