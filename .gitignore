@@ -4,3 +4,5 @@ webview-ui/node_modules/
 webview-ui/dist/
 *.vsix
 .DS_Store
+.vscode/settings.json
+Support/
