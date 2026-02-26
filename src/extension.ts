@@ -1,6 +1,5 @@
 import * as vscode from 'vscode'
 import { TasksSidebarProvider } from './providers/TasksSidebarProvider'
-import { GoogleAuth } from './auth/GoogleAuth'
 
 export function activate(context: vscode.ExtensionContext): void {
   const provider = new TasksSidebarProvider(context.extensionUri, context.secrets)
@@ -11,8 +10,7 @@ export function activate(context: vscode.ExtensionContext): void {
 
   context.subscriptions.push(
     vscode.commands.registerCommand('googleTasks.signOut', async () => {
-      const auth = new GoogleAuth(context.secrets)
-      await auth.signOut()
+      await provider.signOut()
       vscode.window.showInformationMessage('Signed out of Google Tasks')
     })
   )

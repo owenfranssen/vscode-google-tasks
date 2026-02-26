@@ -46,11 +46,11 @@ export class TasksClient {
     })
   }
 
-  async completeTask(listId: string, taskId: string): Promise<void> {
+  async setTaskStatus(listId: string, taskId: string, status: 'needsAction' | 'completed'): Promise<void> {
     await this.client.tasks.patch({
       tasklist: listId,
       task: taskId,
-      requestBody: { status: 'completed' }
+      requestBody: { status }
     })
   }
 

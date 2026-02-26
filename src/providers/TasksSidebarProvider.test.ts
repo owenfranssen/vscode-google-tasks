@@ -10,7 +10,7 @@ function makeWebviewView() {
       options: {} as any,
       html: '',
       postMessage,
-      assetUri: vi.fn((uri: any) => uri),
+      asWebviewUri: vi.fn((uri: any) => uri),
       cspSource: 'vscode-resource:',
       onDidReceiveMessage: vi.fn().mockImplementation((cb: Function) => {
         messageHandler = cb

@@ -8,6 +8,7 @@ export class SyncManager {
   private timer: ReturnType<typeof setTimeout> | null = null
   private running = false
   private currentListId: string = ''
+  private focusDisposable: { dispose(): void } | null = null
 
   constructor(
     private readonly client: TasksClient,
@@ -19,7 +20,7 @@ export class SyncManager {
     this.currentListId = listId
     await this._fetch()
     this._schedule()
-    vscode.window.onDidChangeWindowState(state => {
+    this.focusDisposable = vscode.window.onDidChangeWindowState(state => {
       if (state.focused && !this.running) {
         this.running = true
         this._fetch()
@@ -45,6 +46,8 @@ export class SyncManager {
       clearTimeout(this.timer)
       this.timer = null
     }
+    this.focusDisposable?.dispose()
+    this.focusDisposable = null
   }
 
   private async _fetch(): Promise<void> {

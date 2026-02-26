@@ -5,7 +5,7 @@ interface Props {
   task: TaskNode
   listId: string
   indent?: boolean
-  onComplete: (listId: string, taskId: string) => void
+  onComplete: (listId: string, taskId: string, completed: boolean) => void
   onUpdate: (listId: string, taskId: string, title: string) => void
   onDelete: (listId: string, taskId: string) => void
   onAddSubtask: (listId: string, parentId: string) => void
@@ -45,7 +45,7 @@ export function TaskItem({ task, listId, indent = false, onComplete, onUpdate, o
       <input
         type="checkbox"
         checked={isComplete}
-        onChange={() => onComplete(listId, task.id)}
+        onChange={() => onComplete(listId, task.id, task.status === 'needsAction')}
         className="shrink-0 cursor-pointer"
         aria-label={`Mark "${task.title}" as complete`}
       />

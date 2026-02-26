@@ -30,7 +30,7 @@ describe('TaskItem', () => {
     const h = makeHandlers()
     render(<TaskItem task={task} {...h} />)
     await userEvent.click(screen.getByRole('checkbox'))
-    expect(h.onComplete).toHaveBeenCalledWith('l1', 't1')
+    expect(h.onComplete).toHaveBeenCalledWith('l1', 't1', true)
   })
 
   it('clicking title enters edit mode with current value', async () => {

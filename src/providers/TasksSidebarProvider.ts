@@ -40,6 +40,14 @@ export class TasksSidebarProvider implements vscode.WebviewViewProvider {
     }
   }
 
+  async signOut(): Promise<void> {
+    await this.auth.signOut()
+    this.syncManager?.stop()
+    this.syncManager = undefined
+    this.tasksClient = undefined
+    this._postState({ isAuthenticated: false, taskLists: [], currentListId: '', tasks: [] })
+  }
+
   private async _handleMessage(msg: WebviewMessage): Promise<void> {
     try {
       switch (msg.type) {
@@ -61,7 +69,7 @@ export class TasksSidebarProvider implements vscode.WebviewViewProvider {
           await this.syncManager?.refresh()
           break
         case 'completeTask':
-          await this.tasksClient?.completeTask(msg.listId, msg.taskId)
+          await this.tasksClient?.setTaskStatus(msg.listId, msg.taskId, msg.completed ? 'completed' : 'needsAction')
           await this.syncManager?.refresh()
           break
         case 'deleteTask':
@@ -98,8 +106,8 @@ export class TasksSidebarProvider implements vscode.WebviewViewProvider {
   }
 
   private _getHtml(webview: vscode.Webview): string {
-    const scriptUri = webview.assetUri(vscode.Uri.joinPath(this.extensionUri, 'dist', 'webview', 'main.js'))
-    const styleUri = webview.assetUri(vscode.Uri.joinPath(this.extensionUri, 'dist', 'webview', 'index.css'))
+    const scriptUri = webview.asWebviewUri(vscode.Uri.joinPath(this.extensionUri, 'dist', 'webview', 'main.js'))
+    const styleUri = webview.asWebviewUri(vscode.Uri.joinPath(this.extensionUri, 'dist', 'webview', 'index.css'))
     const nonce = getNonce()
     return `<!DOCTYPE html>
 <html lang="en">

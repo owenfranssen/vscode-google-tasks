@@ -29,7 +29,7 @@ export type WebviewMessage =
   | { type: 'switchList'; listId: string }
   | { type: 'addTask'; listId: string; title: string; parentId?: string }
   | { type: 'updateTask'; listId: string; taskId: string; title: string }
-  | { type: 'completeTask'; listId: string; taskId: string }
+  | { type: 'completeTask'; listId: string; taskId: string; completed: boolean }
   | { type: 'deleteTask'; listId: string; taskId: string }
 
 // Messages: extension host → webview

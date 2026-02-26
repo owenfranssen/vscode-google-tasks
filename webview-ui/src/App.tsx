@@ -93,7 +93,7 @@ export default function App() {
           tasks={state.tasks}
           onAddTask={(listId, title, parentId) => postMessage({ type: 'addTask', listId, title, parentId })}
           onUpdateTask={(listId, taskId, title) => postMessage({ type: 'updateTask', listId, taskId, title })}
-          onCompleteTask={(listId, taskId) => postMessage({ type: 'completeTask', listId, taskId })}
+          onCompleteTask={(listId, taskId, completed) => postMessage({ type: 'completeTask', listId, taskId, completed })}
           onDeleteTask={(listId, taskId) => postMessage({ type: 'deleteTask', listId, taskId })}
         />
       </div>
