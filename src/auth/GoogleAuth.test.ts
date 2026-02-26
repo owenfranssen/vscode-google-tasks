@@ -36,4 +36,39 @@ describe('GoogleAuth', () => {
 
     expect(ctx.secrets.delete).toHaveBeenCalledWith('googleTasks.refreshToken')
   })
+
+  it('signIn stores refresh token and returns client', async () => {
+    const mockCode = 'auth-code-123'
+    vi.spyOn(auth as any, '_waitForCallback').mockResolvedValue(mockCode)
+
+    const mockTokens = { refresh_token: 'new-refresh-token', access_token: 'new-access-token' }
+    vi.spyOn(auth['oauth2Client'], 'getToken').mockResolvedValue({ tokens: mockTokens } as any)
+
+    const client = await auth.signIn()
+
+    expect(ctx.secrets.store).toHaveBeenCalledWith('googleTasks.refreshToken', 'new-refresh-token')
+    expect(client).not.toBeNull()
+  })
+
+  it('signIn throws when no refresh_token returned', async () => {
+    vi.spyOn(auth as any, '_waitForCallback').mockResolvedValue('some-code')
+    vi.spyOn(auth['oauth2Client'], 'getToken').mockResolvedValue({ tokens: { access_token: 'only-access' } } as any)
+
+    await expect(auth.signIn()).rejects.toThrow('No refresh token')
+  })
+
+  it('signOut skips revokeToken when no access_token', async () => {
+    const revokeSpy = vi.spyOn(auth['oauth2Client'], 'revokeToken').mockResolvedValue({} as any)
+
+    await auth.signOut()
+
+    expect(revokeSpy).not.toHaveBeenCalled()
+    expect(ctx.secrets.delete).toHaveBeenCalledWith('googleTasks.refreshToken')
+  })
+
+  it('getAuthUrl returns a valid Google OAuth URL', () => {
+    const url = auth.getAuthUrl()
+    expect(url).toContain('accounts.google.com')
+    expect(url).toContain('tasks')
+  })
 })

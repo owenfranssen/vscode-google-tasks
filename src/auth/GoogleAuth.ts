@@ -42,8 +42,8 @@ export class GoogleAuth {
     const creds = this.oauth2Client.credentials
     if (creds.access_token) {
       await this.oauth2Client.revokeToken(creds.access_token)
+      await this.oauth2Client.revokeCredentials()
     }
-    this.oauth2Client.revokeCredentials()
     await this.secrets.delete(SECRET_KEY)
   }
 
@@ -61,9 +61,11 @@ export class GoogleAuth {
         const url = new URL(req.url!, `http://localhost:${REDIRECT_PORT}`)
         const code = url.searchParams.get('code')
         res.end('Authenticated. You can close this tab.')
-        server.close()
-        if (code) resolve(code)
-        else reject(new Error('No auth code received'))
+        if (code) {
+          server.close(() => resolve(code))
+        } else {
+          server.close(() => reject(new Error('No auth code received')))
+        }
       })
       server.listen(REDIRECT_PORT, async () => {
         const authUrl = this.getAuthUrl()
