@@ -41,10 +41,11 @@ describe('SyncManager', () => {
     await mgr.start('list1')
     expect(onState).toHaveBeenCalledTimes(1)
 
-    vi.advanceTimersByTime(60_000)
-    await vi.runAllTimersAsync()
+    // Advance exactly 1 minute — fires the timer and flushes microtasks
+    await vi.advanceTimersByTimeAsync(60_000)
 
     expect(onState).toHaveBeenCalledTimes(2)
+    mgr.stop() // stop to prevent further scheduling
   })
 
   it('refresh triggers an immediate fetch', async () => {
@@ -71,7 +72,7 @@ describe('SyncManager', () => {
     mgr.stop()
 
     vi.advanceTimersByTime(60_000)
-    await vi.runAllTimersAsync()
+    await Promise.resolve()
 
     // Only the initial call — interval was stopped
     expect(onState).toHaveBeenCalledTimes(1)
@@ -86,7 +87,10 @@ describe('SyncManager', () => {
     const mgr = new SyncManager(client, onState)
     await mgr.start('list1')
     mgr.switchList('list2')
-    await vi.runAllTimersAsync()
+    // Flush microtasks for the fire-and-forget _fetch() in switchList
+    await Promise.resolve()
+    await Promise.resolve()
+    mgr.stop()
 
     expect(client.getTasks).toHaveBeenCalledWith('list2')
   })

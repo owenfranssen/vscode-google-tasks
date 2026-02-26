@@ -6,6 +6,7 @@ type StateCallback = (state: Omit<WebviewState, 'isAuthenticated'>) => void
 
 export class SyncManager {
   private timer: ReturnType<typeof setTimeout> | null = null
+  private running = false
   private currentListId: string = ''
 
   constructor(
@@ -14,14 +15,16 @@ export class SyncManager {
   ) {}
 
   async start(listId: string): Promise<void> {
+    this.running = true
     this.currentListId = listId
     await this._fetch()
-    this._scheduleOnce()
+    this._schedule()
     vscode.window.onDidChangeWindowState(state => {
-      if (state.focused) {
+      if (state.focused && !this.running) {
+        this.running = true
         this._fetch()
-        this._scheduleOnce()
-      } else {
+        this._schedule()
+      } else if (!state.focused) {
         this.stop()
       }
     })
@@ -37,6 +40,7 @@ export class SyncManager {
   }
 
   stop(): void {
+    this.running = false
     if (this.timer !== null) {
       clearTimeout(this.timer)
       this.timer = null
@@ -59,11 +63,12 @@ export class SyncManager {
     return minutes * 60_000
   }
 
-  private _scheduleOnce(): void {
-    this.stop()
+  private _schedule(): void {
+    if (!this.running) return
     this.timer = setTimeout(() => {
       this.timer = null
-      this._fetch()
+      if (!this.running) return
+      this._fetch().then(() => this._schedule())
     }, this._getIntervalMs())
   }
 }
