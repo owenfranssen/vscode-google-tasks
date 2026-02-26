@@ -19,7 +19,6 @@
       ]
     },
     "commands": [
-      { "command": "googleTasks.signIn", "title": "Google Tasks: Sign In" },
       { "command": "googleTasks.signOut", "title": "Google Tasks: Sign Out" },
       { "command": "googleTasks.refresh", "title": "Google Tasks: Refresh" }
     ],
