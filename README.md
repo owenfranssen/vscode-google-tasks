@@ -30,7 +30,16 @@ A personal VS Code extension that shows Google Tasks in a sidebar panel — add,
 
 ### 2. VS Code Settings
 
-Add to `~/Library/Application Support/Code/User/settings.json`:
+Add credentials in the VS Code window where you will use the extension.
+
+User settings files:
+- macOS: `~/Library/Application Support/Code/User/settings.json`
+- Windows: `%APPDATA%\Code\User\settings.json`
+- Linux: `~/.config/Code/User/settings.json`
+
+Workspace-only (optional): `<your-project>/.vscode/settings.json`
+
+Example:
 
 ```json
 {
@@ -48,6 +57,32 @@ pnpm build
 ```
 
 Press **F5** in VS Code to launch the Extension Development Host.
+
+## Install Extension (VSIX)
+
+For teammates or local installs outside F5:
+
+1. Build and package:
+
+```bash
+pnpm package:vsix
+```
+
+2. Share the generated file:
+   - `vscode-google-tasks-<version>.vsix`
+
+3. Install in VS Code:
+   - Command Palette: `Extensions: Install from VSIX...`
+   - Or terminal:
+
+```bash
+code --install-extension /path/to/vscode-google-tasks-<version>.vsix
+```
+
+4. After install, each user must set:
+   - `googleTasks.clientId`
+   - `googleTasks.clientSecret`
+   in their own User or workspace settings (paths above).
 
 ## Development
 
